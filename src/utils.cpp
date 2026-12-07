@@ -1,5 +1,4 @@
 #include <cctype>
-#include <cpptoml.h>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
