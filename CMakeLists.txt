@@ -9,6 +9,7 @@ project(RapidMenu
   VERSION ${VER})
 
 set(CMAKE_CXX_STANDARD 26)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # check if build type is set if it isnt set it to release
 if(NOT CMAKE_BUILD_TYPE)
@@ -20,7 +21,7 @@ file(GLOB_RECURSE RAPID_MENU_SOURCE_FILES "src/*.cpp")
 
 # add compiler flags
 set(CMAKE_CXX_FLAGS_DEBUG "-g")
-set(CMAKE_CXX_FLAGS_RELEASE "-03")
+set(CMAKE_CXX_FLAGS_RELEASE "-O2")
 
 # Add the executable target for RapidMenu
 add_executable(RapidMenu ${RAPID_MENU_SOURCE_FILES})
