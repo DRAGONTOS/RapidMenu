@@ -1,5 +1,6 @@
 #ifndef CONFIGMANAGER_H
 #define  CONFIGMANAGER_H
+
 #include <cpptoml.h>
 
 struct Action {
@@ -11,4 +12,5 @@ struct Action {
 };
 
 void from_toml(const cpptoml::table &t, Action &a);
+
 #endif

@@ -37,8 +37,6 @@ int main(int argc, char **argv, char **envp) {
   }
 
   std::vector<std::string> command;
-  bool notify = false, verbose = false, force = false, noShallow = false;
-
   for (int i = 1; i < argc; ++i) {
     std::string arg = argv[i];
     if (arg.find('-') == 0) {

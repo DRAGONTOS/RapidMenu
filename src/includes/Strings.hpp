@@ -1,4 +1,5 @@
 #pragma once
+
 #include <string>
 #include <string_view>
 
@@ -10,5 +11,3 @@ LISTING COMMANDS:
 
 const std::string invalidvalue = R"#(Invalid value in config: )#";
 const std::string invalidconfig = R"#(Not a valid config: )#";
-
-
