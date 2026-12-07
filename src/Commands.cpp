@@ -5,7 +5,7 @@
 
 #include <algorithm>
 #include <cctype>
-#include <cpptoml.h>
+#include <ranges>
 #include <cstdio>
 #include <cstdlib>
 #include <expected>
@@ -31,35 +31,21 @@ namespace {
 } 
 
 std::expected<void, std::string> runMenu(std::string_view configPath) {
-  try {
-    auto config = cpptoml::parse_file(std::string{configPath});
+    auto cfg = loadConfig(configPath);
+    if (!cfg)
+        return std::unexpected(cfg.error());
 
     setenv("LC_CTYPE", "en_US.UTF-8", 1);
 
-    std::vector<std::string> reversedNamesList;
-
-    for (const auto &item : *config) {
-      Action a;
-      from_toml(*item.second->as_table(), a);
-      reversedNamesList.push_back(a.names);
-    }
-
-    std::ranges::reverse(reversedNamesList);
-
     std::string namesList;
-    for (const auto &name : reversedNamesList) {
+    for (const auto &a : cfg->actions) {
       if (!namesList.empty())
         namesList += '\n';
-      namesList += name;
+      namesList += a.names;
     }
 
-    const auto runner = config->get_table("runner");
-    const std::string rname     = runner ? runner->get_as<std::string>("rname").value_or("dashboard:") : "dashboard:";
-    const std::string rtheme    = runner ? runner->get_as<std::string>("rtheme").value_or("") : "";
-    const std::string rcommand  = runner ? runner->get_as<std::string>("rcommand").value_or("rofi -dmenu -p") : "rofi -dmenu -p";
-
     const std::string rofiCommand = std::format(
-        "printf '%s' '{}' | {} '{} ' {}", namesList, rcommand, rname, rtheme);
+        "printf '%s' '{}' | {} '{} ' {}", namesList, cfg->runner.command, cfg->runner.name, cfg->runner.theme);
 
     std::unique_ptr<FILE, decltype(&pclose)> rofiProcess(
         popen(rofiCommand.c_str(), "r"), &pclose);
@@ -73,13 +59,10 @@ std::expected<void, std::string> runMenu(std::string_view configPath) {
       userChoice += buffer;
     std::erase(userChoice, '\n');
 
-    for (const auto &item : *config) {
-      const auto &table = item.second->as_table();
-      if (table->get_as<std::string>("names").value_or("") != userChoice)
-        continue;
+    for (const auto &a : cfg->actions) {
+      if (a.names != userChoice)  
+      continue;
 
-      Action a;
-      from_toml(*table, a);
       const int bashResult = std::system(a.command.c_str());
       std::print("{}", a.description);
       if (bashResult != 0)
@@ -87,11 +70,6 @@ std::expected<void, std::string> runMenu(std::string_view configPath) {
     }
 
     return {};
-  } catch (const cpptoml::parse_exception &e) {
-    return std::unexpected(std::format("Incorrect config file: {}", e.what()));
-  } catch (const std::invalid_argument &e) {
-    return std::unexpected(std::format("{}{}", invalidvalue, e.what()));
-  }
 }
 
 std::expected<void, std::string> buildExecutable(std::string_view configPath) {

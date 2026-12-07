@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - run: sudo apt-get update && sudo apt-get install -y ninja-build pkg-config g++-14 libcpptoml-dev libtomlplusplus-dev
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build pkg-config rpm g++-14 liblua5.4-dev
 
       - name: build
         run: |

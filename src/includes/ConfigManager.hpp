@@ -1,18 +1,29 @@
 #ifndef CONFIGMANAGER_H
 #define CONFIGMANAGER_H
 
-#include <cpptoml.h>
+#include <expected>
+#include <string>
+#include <string_view>
+#include <vector>
 
 struct Action {
   std::string names;
   std::string description;
   std::string command;
 
-  Action(const std::string &nms = "", const std::string &desc = "",
-         const std::string &cmd = "")
-      : names(nms), description(desc), command(cmd) {}
 };
 
-void from_toml(const cpptoml::table &t, Action &a);
+struct Runner {
+    std::string name    = "dashboard:";
+    std::string theme;
+    std::string command = "rofi -dmenu -p";
+};
+
+struct Config {
+    Runner runner;
+    std::vector<Action> actions;
+};
+
+std::expected<Config, std::string> loadConfig(std::string_view path);
 
 #endif

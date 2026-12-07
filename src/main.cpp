@@ -1,28 +1,17 @@
 #include "includes/Commands.hpp"
-#include "includes/ConfigManager.hpp"
 #include "includes/Strings.hpp"
-#include "includes/utils.hpp"
-#include <algorithm>
-#include <cctype>
-#include <cmath>
-#include <cpptoml.h>
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 #include <expected>
 #include <filesystem>
 #include <format>
-#include <iomanip>
-#include <iostream>
-#include <iterator>
 #include <optional>
 #include <print>
 #include <span>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <system_error>
-#include <variant>
 
 namespace {
 struct Flags {
