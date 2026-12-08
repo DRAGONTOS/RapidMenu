@@ -26,6 +26,8 @@ if (sol::optional<sol::table> runner = lua["runner"]) {
 
 sol::optional<sol::table> actions = lua["actions"];
 if (!actions) return std::unexpected("Config has no 'actions' table");
+    if (actions->size() == 0)
+      return std::unexpected("Config 'actions' is empty (must be an array)");
 
 for (std::size_t i = 1; i <= actions->size(); ++i) {
     sol::table entry = (*actions)[i];

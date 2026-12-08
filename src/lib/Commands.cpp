@@ -58,9 +58,11 @@ std::expected<void, std::string> runMenu(std::string_view configPath) {
     while (std::fgets(buffer, sizeof buffer, rofiProcess.get()))
       userChoice += buffer;
     std::erase(userChoice, '\n');
+    if (userChoice.empty())
+        return {};
 
     for (const auto &a : cfg->actions) {
-      if (a.names != userChoice)  
+      if (a.names.empty() || a.names != userChoice)
       continue;
 
       const int bashResult = std::system(a.command.c_str());
@@ -72,6 +74,7 @@ std::expected<void, std::string> runMenu(std::string_view configPath) {
     return {};
 }
 
+namespace rapidmenu {
 std::expected<void, std::string> buildExecutable(std::string_view configPath) {
 
   const auto home = homeDir();
@@ -144,4 +147,5 @@ std::expected<void, std::string> buildExecutable(std::string_view configPath) {
     return std::unexpected(std::format("Could not make {} executable: {}",
                                        exePath.string(), permEc.message()));
   return {};
+}
 }

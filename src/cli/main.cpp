@@ -1,5 +1,4 @@
-#include "includes/Commands.hpp"
-#include "includes/Strings.hpp"
+#include <rapidmenu/rapidmenu.hpp>
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>
@@ -14,6 +13,12 @@
 #include <system_error>
 
 namespace {
+constexpr std::string_view USAGE = R"#(usage:  RapidMenu [flags] [<command> [args]]
+LISTING COMMANDS:
+    -c:           To specify which config to use.
+    -b:           Make a executable out of a config.
+)#";
+
 struct Flags {
   bool help = false;
   std::optional<std::string> config;  // -c
@@ -70,11 +75,17 @@ int main(int argc, char **argv, char **envp) {
     return EXIT_SUCCESS;
   }
 
+if (flags->config) {
+if (auto result = rapidmenu::runFile(*flags->config); !result) {
+std::println(stderr, "{}", result.error());
+return EXIT_FAILURE;
+}
+return EXIT_SUCCESS;
+}
+
   std::expected<void, std::string> result;
-  if (flags->config)
-    result = runMenu(*flags->config);
-  else if (flags->install)
-    result = buildExecutable(*flags->install);
+if (flags->install)
+    result = rapidmenu::buildExecutable(*flags->install);
   else
     result = std::unexpected(std::string{"No command given"});
 
