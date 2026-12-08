@@ -5,7 +5,6 @@
 
 #include <algorithm>
 #include <cctype>
-#include <ranges>
 #include <cstdio>
 #include <cstdlib>
 #include <expected>
@@ -15,6 +14,7 @@
 #include <iostream>
 #include <memory>
 #include <print>
+#include <ranges>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -22,56 +22,58 @@
 #include <vector>
 
 namespace {
-    std::filesystem::path homeDir() {
-      const char *home = std::getenv("HOME");
-      if (!home)
-        return {};
-      return home;
-    }
-} 
+std::filesystem::path homeDir() {
+  const char *home = std::getenv("HOME");
+  if (!home)
+    return {};
+  return home;
+}
+} // namespace
 
+// config
 std::expected<void, std::string> runMenu(std::string_view configPath) {
-    auto cfg = loadConfig(configPath);
-    if (!cfg)
-        return std::unexpected(cfg.error());
+  auto cfg = loadConfig(configPath);
+  if (!cfg)
+    return std::unexpected(cfg.error());
 
-    setenv("LC_CTYPE", "en_US.UTF-8", 1);
+  setenv("LC_CTYPE", "en_US.UTF-8", 1);
 
-    std::string namesList;
-    for (const auto &a : cfg->actions) {
-      if (!namesList.empty())
-        namesList += '\n';
-      namesList += a.names;
-    }
+  std::string namesList;
+  for (const auto &a : cfg->actions) {
+    if (!namesList.empty())
+      namesList += '\n';
+    namesList += a.names;
+  }
 
-    const std::string rofiCommand = std::format(
-        "printf '%s' '{}' | {} '{} ' {}", namesList, cfg->runner.command, cfg->runner.name, cfg->runner.theme);
+  const std::string rofiCommand =
+      std::format("printf '%s' '{}' | {} '{} ' {}", namesList,
+                  cfg->runner.command, cfg->runner.name, cfg->runner.theme);
 
-    std::unique_ptr<FILE, decltype(&pclose)> rofiProcess(
-        popen(rofiCommand.c_str(), "r"), &pclose);
-    if (!rofiProcess)
-      return std::unexpected("Could not start the menu command");
+  std::unique_ptr<FILE, FileCloser> rofiProcess(
+      popen(rofiCommand.c_str(), "r"));
+  if (!rofiProcess)
+    return std::unexpected("Could not start the menu command");
 
-    std::string userChoice;
-    char buffer[256];
+  std::string userChoice;
+  char buffer[256];
 
-    while (std::fgets(buffer, sizeof buffer, rofiProcess.get()))
-      userChoice += buffer;
-    std::erase(userChoice, '\n');
-    if (userChoice.empty())
-        return {};
+  while (std::fgets(buffer, sizeof buffer, rofiProcess.get()))
+    userChoice += buffer;
+  std::erase(userChoice, '\n');
+  if (userChoice.empty())
+    return {};
 
-    for (const auto &a : cfg->actions) {
-      if (a.names.empty() || a.names != userChoice)
+  for (const auto &a : cfg->actions) {
+    if (a.names.empty() || a.names != userChoice)
       continue;
 
-      const int bashResult = std::system(a.command.c_str());
-      std::print("{}", a.description);
-      if (bashResult != 0)
-        std::println(stderr, "{}{}", invalidvalue, a.command);
-    }
+    const int bashResult = std::system(a.command.c_str());
+    std::print("{}", a.description);
+    if (bashResult != 0)
+      std::println(stderr, "{}{}", invalidvalue, a.command);
+  }
 
-    return {};
+  return {};
 }
 
 namespace rapidmenu {
@@ -88,7 +90,6 @@ std::expected<void, std::string> buildExecutable(std::string_view configPath) {
     return std::unexpected(
         std::format("cold not create {}; {}", binDir.string(), ec.message()));
 
-  // config
   std::string configFile{configPath};
   while (!std::filesystem::is_regular_file(configFile)) {
     std::print("Invalid config file: {}. Please enter a valid config: ",
@@ -148,4 +149,4 @@ std::expected<void, std::string> buildExecutable(std::string_view configPath) {
                                        exePath.string(), permEc.message()));
   return {};
 }
-}
+} // namespace rapidmenu
